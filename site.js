@@ -105,7 +105,7 @@ if (lightbox) {
 
   function openShot(shot) {
     const image = shot.querySelector("img");
-    preview.src = image.currentSrc || image.src;
+    preview.src = image.dataset.full || image.currentSrc || image.src;
     preview.alt = image.alt;
     const caption = shot.dataset.caption || "";
     const place = shot.dataset.place || "";

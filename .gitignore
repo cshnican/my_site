@@ -11,3 +11,6 @@ node_modules/
 
 # Local CV source
 cv_template/
+
+# Python
+__pycache__/

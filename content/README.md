@@ -39,6 +39,8 @@ selected: efficiency
 
 In gallery sections, `album: city` points at a folder of photos. A line like `IMG_2999.jpg: The Milky Way` sets that photo’s description. Add a place after a bar and it appears when someone hovers the photo and under the full-size preview: `IMG_2999.jpg: The Milky Way | Bar Harbor`. A place by itself is fine: `IMG_3137.jpg: | Cape Cod`. Those places are drawn as pins on the map at the top of the gallery. Photos without a line use the section heading.
 
+The site does not serve the original photos. `build.py` makes a small thumbnail and a 2400px copy of each one in `old_site/assets/media/albums_web/`, and only redoes a photo when it changes. After you add or edit a photo, run `python3 build.py` on your computer (it needs Pillow: `pip3 install pillow`) and commit `albums_web/` with it, because Netlify's build does not make new copies.
+
 A media item in `home.md` is a year, a linked title, and the outlet:
 
 ```

@@ -2,6 +2,7 @@
 """Build the site from the markdown files in content/."""
 
 from html import escape
+import hashlib
 import json
 import re
 import shutil
@@ -12,6 +13,12 @@ ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
 ALBUMS = ROOT / "old_site" / "assets" / "media" / "albums"
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+# Small copies of the gallery photos that the site actually serves. The
+# originals stay in ALBUMS; these are made from them by build.py.
+WEB_ALBUMS = ROOT / "old_site" / "assets" / "media" / "albums_web"
+WEB_MANIFEST = WEB_ALBUMS / "manifest.json"
+THUMB_SHORT_EDGE = 600   # grid tiles: 220px tall, sharp on retina screens
+FULL_LONG_EDGE = 2400    # the full-size preview
 
 FONTS = (
     "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500"
@@ -435,6 +442,112 @@ def caption_and_place(text):
     return caption.strip(), place.strip()
 
 
+_web_manifest = None
+_web_used = {}
+
+
+def load_web_manifest():
+    global _web_manifest
+    if _web_manifest is None:
+        _web_manifest = json.loads(WEB_MANIFEST.read_text()) if WEB_MANIFEST.exists() else {}
+    return _web_manifest
+
+
+def save_web_manifest():
+    WEB_ALBUMS.mkdir(parents=True, exist_ok=True)
+    WEB_MANIFEST.write_text(json.dumps(_web_manifest, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+
+
+def file_digest(path):
+    digest = hashlib.sha1()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()[:10]
+
+
+def remove_web_files(folder_name, entry):
+    for kind in ("thumb", "full"):
+        try:
+            (WEB_ALBUMS / folder_name / entry[kind][0]).unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def make_web_copies(source, folder_name, digest):
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        raise SystemExit(
+            f"{folder_name}/{source.name} is new or changed and needs web copies. "
+            "Run `pip3 install pillow`, then `python3 build.py` on your computer, "
+            "and commit old_site/assets/media/albums_web/."
+        )
+    Image.MAX_IMAGE_PIXELS = None
+    with Image.open(source) as original:
+        icc = original.info.get("icc_profile")
+        width, height = original.size
+        ratio = FULL_LONG_EDGE / max(width, height)
+        if ratio < 1:
+            original.draft("RGB", (int(width * ratio), int(height * ratio)))
+        image = ImageOps.exif_transpose(original).convert("RGB")
+    full = image.copy()
+    full.thumbnail((FULL_LONG_EDGE, FULL_LONG_EDGE), Image.LANCZOS)
+    scale = THUMB_SHORT_EDGE / min(full.size)
+    thumb = full
+    if scale < 1:
+        thumb = full.resize((round(full.width * scale), round(full.height * scale)), Image.LANCZOS)
+    out_dir = WEB_ALBUMS / folder_name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # The digest in the name lets browsers cache these forever (see netlify.toml).
+    names = {"thumb": f"{source.stem}.{digest}.thumb.webp", "full": f"{source.stem}.{digest}.full.webp"}
+    extra = {"icc_profile": icc} if icc else {}
+    full.save(out_dir / names["full"], "WEBP", quality=82, **extra)
+    thumb.save(out_dir / names["thumb"], "WEBP", quality=78, **extra)
+    return {
+        "source": digest,
+        "thumb": [names["thumb"], thumb.width, thumb.height],
+        "full": [names["full"], full.width, full.height],
+    }
+
+
+def web_copies(source, folder_name):
+    """Return the small copies of a gallery photo, making them if needed."""
+    key = f"{folder_name}/{source.name}"
+    if key in _web_used:
+        return _web_used[key]
+    manifest = load_web_manifest()
+    digest = file_digest(source)
+    entry = manifest.get(key)
+    current = (
+        entry
+        and entry["source"] == digest
+        and all((WEB_ALBUMS / folder_name / entry[kind][0]).is_file() for kind in ("thumb", "full"))
+    )
+    if not current:
+        if entry:
+            remove_web_files(folder_name, entry)
+        entry = make_web_copies(source, folder_name, digest)
+        manifest[key] = entry
+        save_web_manifest()
+        print(f"made web copies of {key}")
+    _web_used[key] = entry
+    return entry
+
+
+def prune_web_copies():
+    """Drop the web copies of photos that are no longer in any album."""
+    if not _web_used:
+        return
+    manifest = load_web_manifest()
+    stale = [key for key in manifest if key not in _web_used]
+    for key in stale:
+        remove_web_files(key.split("/", 1)[0], manifest.pop(key))
+        print(f"removed web copies of {key}")
+    if stale:
+        save_web_manifest()
+
+
 def album_html(folder_name, label, default_alt, captions, depth):
     folder = ALBUMS / folder_name
     if not folder.is_dir():
@@ -444,7 +557,11 @@ def album_html(folder_name, label, default_alt, captions, depth):
     for path in images:
         caption, place = caption_and_place(captions.get(path.name, ""))
         alt = caption or default_alt or label
-        src = rooted("old_site/assets/media/albums/" + quote(folder_name) + "/" + quote(path.name), depth)
+        web = web_copies(path, folder_name)
+        base = "old_site/assets/media/albums_web/" + quote(folder_name) + "/"
+        thumb_name, thumb_width, thumb_height = web["thumb"]
+        src = rooted(base + quote(thumb_name), depth)
+        full = rooted(base + quote(web["full"][0]), depth)
         caption_attr = f' data-caption="{escape(caption, quote=True)}"' if caption else ""
         place_attr = f' data-place="{escape(place, quote=True)}"' if place else ""
         place_html = f'<span class="place">{escape(place)}</span>' if place else ""
@@ -454,7 +571,9 @@ def album_html(folder_name, label, default_alt, captions, depth):
             label_text = caption or place or alt
         tags.append(
             f'<button type="button" class="shot" aria-label="{escape(label_text, quote=True)}"{caption_attr}{place_attr}>'
-            f'<img src="{escape(src, quote=True)}" alt="{escape(alt)}" draggable="false">'
+            f'<img src="{escape(src, quote=True)}" data-full="{escape(full, quote=True)}" '
+            f'width="{thumb_width}" height="{thumb_height}" alt="{escape(alt)}" '
+            'loading="lazy" decoding="async" draggable="false">'
             f"{place_html}</button>"
         )
     body = "\n          ".join(tags)
@@ -519,7 +638,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
     main_id = ' id="top"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
     css = escape(rooted("site.css?v=16", depth), quote=True)
-    script = escape(rooted("site.js?v=13", depth), quote=True)
+    script = escape(rooted("site.js?v=14", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
     return f"""<!DOCTYPE html>
@@ -566,7 +685,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
     </div>
   </footer>
 {extra_scripts}
-  <script src="{script}"></script>
+  <script src="{script}" defer></script>
 </body>
 </html>
 """
@@ -804,7 +923,7 @@ def build_gallery(site):
     extra_scripts = ""
     if places:
         extra_head = """  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">"""
-        extra_scripts = """  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>"""
+        extra_scripts = """  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>"""
     return page_shell(
         site,
         "gallery.html",
@@ -866,7 +985,7 @@ def assemble_publish():
 
     copied = 0
     for html in [dest / "index.html", dest / "research.html", dest / "publications.html", dest / "gallery.html", * (dest / "el").glob("*.html")]:
-        for match in re.findall(r'(?:href|src)="([^"]+)"', html.read_text()):
+        for match in re.findall(r'(?:href|src|data-full)="([^"]+)"', html.read_text()):
             path = unquote(match.split("?", 1)[0].split("#", 1)[0])
             if path.startswith(("http://", "https://", "mailto:", "#")):
                 continue
@@ -898,6 +1017,7 @@ def main():
             print(f"wrote {out.relative_to(ROOT) / name}")
         selected = sum(1 for paper in papers if paper["selected"] is not None)
         print(f"{site['lang']}: {len(papers)} publications, {selected} selected on the homepage")
+    prune_web_copies()
     assemble_publish()
 
 

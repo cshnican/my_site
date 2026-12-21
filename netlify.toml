@@ -1,3 +1,9 @@
 [build]
   command = "python3 build.py"
   publish = "public"
+
+# Gallery photos carry a content hash in their names, so browsers may keep them.
+[[headers]]
+  for = "/old_site/assets/media/albums_web/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
