@@ -191,7 +191,7 @@ if (mapEl && mapData && window.L) {
   if (pins.length) map.fitBounds(markers.getBounds().pad(0.18), { padding: [24, 24] });
 }
 
-const papers = [...document.querySelectorAll(".paper")];
+const papers = [...document.querySelectorAll(".paper[data-tags]")];
 document.querySelectorAll("[data-filter]").forEach((button) => {
   button.addEventListener("click", () => {
     const filter = button.dataset.filter;

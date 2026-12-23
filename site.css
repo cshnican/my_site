@@ -379,28 +379,20 @@ h1.page-title {
   grid-template-columns: 1.1fr 0.9fr;
   gap: 40px;
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-.cards .step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+.lines {
   margin: 0;
-  padding: 22px 22px 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 22px;
+  padding: 0;
+  list-style: none;
 }
-.cards .year {
-  font-family: "Fraunces", Georgia, serif;
-  font-style: italic;
-  font-size: 1.15rem;
-  color: var(--accent);
+.lines li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  align-items: baseline;
+  padding: 5px 0;
+  color: var(--muted);
 }
+.lines strong { color: var(--ink); font-weight: 600; }
 .hero .aside { margin-top: 36px; }
 .step strong { display: block; letter-spacing: -0.02em; }
 .step span, .step small { color: var(--muted); }
@@ -700,7 +692,6 @@ footer {
     padding-top: 28px;
   }
   .kicker { letter-spacing: 0.04em; }
-  #experience .cards { grid-template-columns: 1fr; }
   .portrait { width: 72px; height: 72px; }
   .section-head { flex-direction: column; align-items: flex-start; }
   .gallery-grid { grid-template-rows: 240px 180px 180px; }
@@ -711,7 +702,7 @@ footer {
 }
 
 @media (max-width: 560px) {
-  .cards, .album { grid-template-columns: 1fr; }
+  .album { grid-template-columns: 1fr; }
   .place-map { height: 300px; }
   .album img { height: 210px; }
   h1 { font-size: 2.15rem; }
@@ -739,7 +730,7 @@ html[lang="el"] .section-head h2,
 html[lang="el"] h1.page-title,
 html[lang="el"] .aside h3,
 html[lang="el"] .copy h2,
-html[lang="el"] .cards .year,
+html[lang="el"] .lines .year,
 html[lang="el"] .pin-tip {
   font-family: "Tinos", "Times New Roman", Times, serif;
 }

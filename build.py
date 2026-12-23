@@ -446,20 +446,16 @@ def media_html(groups):
     return "\n".join(articles)
 
 
-def cards_html(groups):
-    cards = ['<div class="cards">']
+def lines_html(groups):
+    """Education, fellowships and jobs: the year, then the entry on one line."""
+    lines = ['<ul class="lines">']
     for year, title, detail in groups:
-        cards.append(
-            "          <div class=\"step\">\n"
-            f'            <span class="year">{escape(year)}</span>\n'
-            "            <div>\n"
-            f"              {inline(title)}\n"
-            f"              <small>{inline(detail)}</small>\n"
-            "            </div>\n"
-            "          </div>"
+        entry = ", ".join(part for part in (inline(title), inline(detail)) if part)
+        lines.append(
+            f'          <li><span class="year">{escape(year)}</span> <span>{entry}</span></li>'
         )
-    cards.append("        </div>")
-    return "\n".join(cards)
+    lines.append("        </ul>")
+    return "\n".join(lines)
 
 
 # Coordinates for the gallery place names, looked up once so the build stays offline.
@@ -721,8 +717,8 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
         )
     main_id = ' id="top"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=18", depth), quote=True)
-    script = escape(rooted("site.js?v=15", depth), quote=True)
+    css = escape(rooted("site.css?v=19", depth), quote=True)
+    script = escape(rooted("site.js?v=16", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
     return f"""<!DOCTYPE html>
@@ -898,7 +894,7 @@ def build_home(site, papers):
                 '        <div class="section-head">\n'
                 f"          <h2>{escape(heading)}</h2>\n"
                 "        </div>\n"
-                f"        {cards_html(parse_year_groups(body))}\n"
+                f"        {lines_html(parse_year_groups(body))}\n"
                 "      </section>"
             )
             if section_id == card_ids[-2]:
