@@ -21,6 +21,12 @@ pdf: https://www.nature.com/articles/s41467-025-67079-8
 selected: efficiency society
 
 ## 2025
+title: Decoding the implausible: Mandarin sentence interpretation through the noisy channel model
+authors: Mao, **Chen** & Gibson
+venue: Memory & Cognition 54: 672–688
+pdf: https://link.springer.com/article/10.3758/s13421-025-01774-1
+
+## 2025
 title: The Influence of Prior Semantic Knowledge in Noisy Channel Interpretation
 authors: **Chen**, Washington & Gibson
 venue: Quarterly Journal of Experimental Psychology
