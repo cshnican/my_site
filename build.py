@@ -66,6 +66,7 @@ EL_DEFAULTS = {
 BOLD = re.compile(r"\*\*(.+?)\*\*")
 ITALIC = re.compile(r"(?<!\*)\*(.+?)\*(?!\*)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+FIGURE = re.compile(r"^!\[(.*?)\]\(([^)]+)\)$")
 CAPTION = re.compile(r"^(.+\.(?:jpg|jpeg|png|webp|gif))\s*:\s*(.*)$", re.I)
 
 
@@ -108,6 +109,14 @@ def parse_blocks(text):
         elif line.startswith("# "):
             blocks.append(("h1", line[2:].strip()))
             index += 1
+        elif FIGURE.match(line.strip()):
+            alt, src = FIGURE.match(line.strip()).groups()
+            caption = []
+            index += 1
+            while index < len(lines) and lines[index].strip() and not lines[index].startswith(("#", "- ", "![")):
+                caption.append(lines[index].strip())
+                index += 1
+            blocks.append(("figure", (alt, src, " ".join(caption))))
         elif line.startswith("- "):
             items = []
             while index < len(lines) and lines[index].startswith("- "):
@@ -117,7 +126,7 @@ def parse_blocks(text):
         else:
             parts = [line.strip()]
             index += 1
-            while index < len(lines) and lines[index].strip() and not lines[index].startswith(("#", "- ")):
+            while index < len(lines) and lines[index].strip() and not lines[index].startswith(("#", "- ", "![")):
                 parts.append(lines[index].strip())
                 index += 1
             blocks.append(("p", " ".join(parts)))
@@ -327,7 +336,49 @@ def tag_list(value):
     return [tag for tag in re.split(r"[\s,]+", value or "") if tag]
 
 
-def article_html(blocks):
+def webp_size(path):
+    """Read a WebP's width and height without Pillow, which Netlify lacks."""
+    head = path.read_bytes()[:30]
+    if head[12:16] == b"VP8L":
+        bits = int.from_bytes(head[21:25], "little")
+        return (bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1
+    if head[12:16] == b"VP8X":
+        return int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1
+    return int.from_bytes(head[26:28], "little") & 0x3FFF, int.from_bytes(head[28:30], "little") & 0x3FFF
+
+
+def figure_html(alt, src, caption, depth):
+    """A graphic with its -narrow (phone) and -dark versions, where they exist."""
+    base = ROOT / src
+    if not base.is_file():
+        raise SystemExit(f"Missing figure: {src}")
+
+    def version(suffix):
+        path = base.with_name(base.stem + suffix + base.suffix)
+        if not path.is_file():
+            return None
+        href = escape(rooted(quote(src.rsplit("/", 1)[0] + "/" + path.name), depth), quote=True)
+        width, height = webp_size(path)
+        return href, f'width="{width}" height="{height}"'
+
+    def picture(theme, css):
+        href, size = version(theme)
+        narrow = version("-narrow" + theme)
+        source = f'<source media="(max-width: 560px)" srcset="{narrow[0]}" {narrow[1]}>' if narrow else ""
+        return (
+            f'<picture{css}>{source}<img src="{href}" {size} alt="{escape(alt, quote=True)}" '
+            'loading="lazy" decoding="async"></picture>'
+        )
+
+    if version("-dark"):
+        pictures = picture("", ' class="on-light"') + picture("-dark", ' class="on-dark"')
+    else:
+        pictures = picture("", "")
+    note = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
+    return f"<figure>{pictures}{note}</figure>"
+
+
+def article_html(blocks, depth=0):
     parts = ['<section class="copy">']
     first_paragraph = True
     for kind, data in blocks:
@@ -340,6 +391,8 @@ def article_html(blocks):
         elif kind == "ul":
             items = "\n".join(f"          <li>{inline(item)}</li>" for item in data)
             parts.append(f"<ul>\n{items}\n        </ul>")
+        elif kind == "figure":
+            parts.append(figure_html(*data, depth))
         elif kind == "p":
             css = ' class="lead"' if first_paragraph else ""
             first_paragraph = False
@@ -637,7 +690,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
         )
     main_id = ' id="top"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=16", depth), quote=True)
+    css = escape(rooted("site.css?v=17", depth), quote=True)
     script = escape(rooted("site.js?v=14", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
@@ -847,7 +900,7 @@ def build_home(site, papers):
 def build_research(site):
     blocks = parse_blocks(read_content(site, "research.md"))
     title = next(data for kind, data in blocks if kind == "h1")
-    main = "      " + article_html(blocks)
+    main = "      " + article_html(blocks, depth_of(site))
     return page_shell(site, "research.html", f"{title} — {site['name']}", main)
 
 
@@ -985,7 +1038,7 @@ def assemble_publish():
 
     copied = 0
     for html in [dest / "index.html", dest / "research.html", dest / "publications.html", dest / "gallery.html", * (dest / "el").glob("*.html")]:
-        for match in re.findall(r'(?:href|src|data-full)="([^"]+)"', html.read_text()):
+        for match in re.findall(r'(?:href|src|srcset|data-full)="([^"]+)"', html.read_text()):
             path = unquote(match.split("?", 1)[0].split("#", 1)[0])
             if path.startswith(("http://", "https://", "mailto:", "#")):
                 continue

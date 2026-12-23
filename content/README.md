@@ -20,6 +20,15 @@ English lives in `content/en/`. Greek lives in `content/el/`. Each folder uses t
 | `publications.md` | Every paper. A paper with `selected:` also appears under Selected papers on the homepage |
 | `gallery.md` | The gallery page. `album: stars` shows every photo in `assets/media/albums/stars` |
 
+A graphic on the research page is an image line with its caption on the next line:
+
+```
+![Description for screen readers](old_site/assets/media/research/languages-map.webp)
+The caption under the graphic.
+```
+
+Beside `languages-map.webp`, the builder looks for `languages-map-dark.webp` (dark theme), `languages-map-narrow.webp` (phones), and `languages-map-narrow-dark.webp`, and uses the ones it finds. `research_figures/make_figures.py` draws all of them from the research data.
+
 Greek paper titles stay shared with `content/en/publications.md` until you add `content/el/publications.md`. Photo, CV, and PDF paths are written from the site root, such as `old_site/content/en/authors/admin/avatar.jpg`. The builder adds the extra `../` for pages in `el/`.
 
 The language menu is the button labeled with the current language. English Research’s Greek choice opens the Greek homepage, because that page does not exist in Greek yet.

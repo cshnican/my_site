@@ -6,6 +6,9 @@ Language is a tool that most of us use every day to communicate our thoughts to 
 
 Language is an important means for humans to communicate with each other. The meaning intended by the speaker is converted to a string of linguistic signals and then is decoded and recovered by the listener in real time. Communication has been taking place possibly for tens of thousands of years, done by billions of people around the world, but how efficient is it? How does language balance the need of accuracy with the need of conciseness? Using tools in information theory, previous studies showed that color naming systems in a diverse set of languages are near optimal in balancing such two needs. We added to the literature by showing spatial demonstratives – a class of words or phrases describing locations (e.g. “here” and “there” in English), are also near optimal.
 
+![Chart of informativity against complexity. The systems that real languages use lie close to the curve marking the theoretical limit, above most of the possible systems.](old_site/assets/media/research/demonstratives.webp)
+How 220 languages divide up words like *here*, *there*, and *from here*. Each green circle is a system found in at least one language, and a larger circle means more languages share it. Most languages sit close to the theoretical limit: for how complex their system is, it is about as informative as it could be. The grey dots are the 21,146 possible systems we compared them with. Data from Chen, Futrell, and Mahowald (2023).
+
 ### Publications under this theme:
 
 - *Chen, S.*, Futrell, R., Mahowald, K. (2023), Investigating information-theoretic properties of the typology of spatial demonstratives. *Cognition*, 240, 105505.
@@ -13,6 +16,9 @@ Language is an important means for humans to communicate with each other. The me
 ## Institutional vs. communicative pressure on human languages
 
 How do languages achieve communicative efficiency? The mechanism is hypothesized to be organic and bottom-up: language users individually choose a less costly form if it conveys a similar meaning, without an explicit goal of optimizing the communicative efficiency. Then, these individual choices become conventionalized in language. Meanwhile, we live in a society run by various institutions, which carry out policies on what people should and should not do. These policies are purposeful and top-down: they have a clear goal, usually unrelated to language and communication, and everyone is expected to comply with them whether they like them or not. Sometimes these regulations interact with how people use langugaes. What happens when a bottom-up pressure towards communicative effiency is competing against a bottom-up pressure towards order in society? We show that the communicative efficiency may be affected in positive or negative ways.
+
+![Two rows of maps of Finland over five periods, from births up to 1730 to births after 1880. Hereditary bynames are common in the east from the start and become more common in the west. First names are more varied in the east at first, and varied nearly everywhere after 1880.](old_site/assets/media/research/finland-names.webp)
+Names in Finnish parishes over five periods; each dot is a parish. The first set of maps shows the share of births where the father had a hereditary byname, which was common in the east early on and spread in the west. The second shows the entropy of prefix-names (first names), from a random sample of 50 births per parish and period. The two tend to go together in the first three periods, and by the end first names are more varied across the country. Data and method from Ramscar, Chen, Futrell, and Mahowald (2026).
 
 ### Publications under this theme:
 
@@ -22,6 +28,9 @@ How do languages achieve communicative efficiency? The mechanism is hypothesized
 ## What are the environmental / social factors that influence the structual diversity of human languages?
 
 Traditionally, scholars held the views that languages are roughly equal in complexity, because it is assumed all languages are roughly equally capable of communication. As a result, it is also assumed there is an internal tradeoff of complexity at different levels, notably syntax and morphology, as if one language is more complex in morphology than another, it is expected to be less complex in syntax than another. My studies added to the literature showing that such trade-off is not driven by internal factors, but rather by external factors such as sociopolitical ones. We showed that languages spoken by more exoteric societies tend to have more complex syntax and simpler morphology, and those spoken by more esoteric societies tend to have more complex morphology and simpler syntax.
+
+![World map with a dot for each language in the study, colored by language family. The dots cover every inhabited continent. The largest family is Austronesian, with 169 languages.](old_site/assets/media/research/languages-map.webp)
+The 991 languages with grammatical data in our study of societal and linguistic complexity (Chen, Gil, et al., 2024), colored by language family. The ten largest families in the sample have their own color. Locations come from the World Atlas of Language Structures, and families from Glottolog.
 
 ### Publications under this theme:
 
@@ -36,6 +45,9 @@ Traditionally, scholars held the views that languages are roughly equal in compl
 ## How do language users comprehend implausible sentences?
 
 Using insights from information theory and Bayes theorem, we model sentence comprehension as a rational process: when we encounter a sentence, we consider 1) the probability of an interpretation and 2) the likelihood of such interpretation to result in our perceived signal due to noise. We’ve tested this framework, termed the noisy-channel framework in multiple studies and the results were robust across languages and modalities. My studies contributed to this framework in two ways: we showed that by adding a supportive context, comprehenders are more likely to adopt a more plausible, non-literal interpretation when they encounter an implausible sentence, compared to adding a non-supportive context or no context. In addition, we tested the framework in novel sentence constructions in Mandarin Chinese and obtained similar results as those in English.
+
+![Diagram. A speaker means “The mother gave the candle to the daughter.” Noise removes “to”, so the listener hears “The mother gave the candle the daughter.” The listener weighs how likely each reading is to be said against how likely it is to be heard this way, and settles on the daughter getting the candle.](old_site/assets/media/research/noisy-channel.webp)
+The noisy-channel framework. The listener weighs how likely each reading is as a thing to say against how likely noise is to turn it into what they heard. The lengths of the bars are illustrative.
 
 ### Publications under this theme:
 

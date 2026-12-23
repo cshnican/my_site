@@ -639,6 +639,17 @@ html[data-theme="ink"] .place-map .leaflet-control-attribution {
   text-transform: uppercase;
   color: var(--faint);
 }
+.copy figure { margin: 1.7rem 0 1.9rem; }
+.copy figure img { width: 100%; height: auto; }
+.copy figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.on-dark,
+html[data-theme="ink"] .on-light { display: none; }
+html[data-theme="ink"] .on-dark { display: block; }
 .copy ul {
   margin: 0;
   padding-left: 1.15rem;
