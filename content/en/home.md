@@ -24,6 +24,16 @@ MIT Brain and Cognitive Sciences
 **B.S., Mechanical Engineering**
 University of Miami, summa cum laude
 
+## Fellowships
+
+### 2022–23
+**Singleton Fellowship**
+MIT Brain and Cognitive Sciences
+
+### 2020–22
+**Hilibrand Fellowship**
+MIT Brain and Cognitive Sciences
+
 ## Work experience
 
 ### Now

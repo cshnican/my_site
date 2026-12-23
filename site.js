@@ -57,6 +57,18 @@ drawer.querySelectorAll("a").forEach((link) => {
   });
 });
 
+// Email addresses are scrambled in the page. The first click fills in the real
+// one, shows it, and lets the browser open it like any other email link.
+document.querySelectorAll("a.mail").forEach((link) => {
+  link.addEventListener("click", () => {
+    if (!link.dataset.mail) return;
+    const address = [...atob(link.dataset.mail)].reverse().join("");
+    link.href = `mailto:${address}`;
+    link.textContent = address;
+    delete link.dataset.mail;
+  });
+});
+
 const greeting = document.querySelector(".lede");
 if (greeting && greeting.textContent.startsWith("Hi!")) {
   greeting.innerHTML = greeting.innerHTML.replace(

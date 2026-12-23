@@ -15,7 +15,7 @@ English lives in `content/en/`. Greek lives in `content/el/`. Each folder uses t
 | File | What it controls |
 | --- | --- |
 | `site.md` | Your name, position, photo, navigation, footer, and the links under the bio |
-| `home.md` | The bio, interests, education, jobs, the note outside the lab, and media coverage |
+| `home.md` | The bio, interests, education, fellowships, jobs, the note outside the lab, and media coverage |
 | `research.md` | The research page. English only, until you add `content/el/research.md` and a Research link in `content/el/site.md` |
 | `publications.md` | Every paper. A paper with `selected:` also appears under Selected papers on the homepage |
 | `gallery.md` | The gallery page. `album: stars` shows every photo in `assets/media/albums/stars` |
@@ -29,6 +29,8 @@ The caption under the graphic.
 
 Beside `languages-map.webp`, the builder looks for `languages-map-dark.webp` (dark theme), `languages-map-narrow.webp` (phones), and `languages-map-narrow-dark.webp`, and uses the ones it finds. `research_figures/make_figures.py` draws all of them from the research data.
 
+In `site.md`, write the email as `name at example.org`, and link to it with `[Email](email)`. The builder scrambles it, and the real address appears only when a visitor clicks Email. This keeps it away from simple address scrapers, both on the site and in the public GitHub repository, so do not write the full address or a `mailto:` link in `content/`.
+
 Greek paper titles stay shared with `content/en/publications.md` until you add `content/el/publications.md`. Photo, CV, and PDF paths are written from the site root, such as `old_site/content/en/authors/admin/avatar.jpg`. The builder adds the extra `../` for pages in `el/`.
 
 The language menu is the button labeled with the current language. English Research’s Greek choice opens the Greek homepage, because that page does not exist in Greek yet.
@@ -40,9 +42,12 @@ A new paper looks like this:
 title: Title of the paper
 authors: **Chen** & Someone
 venue: Name of the journal
+type: journal
 pdf: https://example.com/paper.pdf
 selected: efficiency
 ```
+
+`type` is required and sets the heading the paper goes under on the Publications page: `journal`, `conference`, `preprint`, or `thesis`. Within a heading, papers keep the order of this file.
 
 `selected` is optional. Leave it off and the paper stays on the Publications page only. Words after `selected:` are the homepage filters. The ones in use now are `efficiency`, `society`, and `comprehension`.
 

@@ -3,7 +3,7 @@
 lang: el
 name: Sihan Chen
 position: Κέντρο Εγκεφάλου και Νόησης · Πανεπιστήμιο Πομπέου Φάβρα
-email: thesihanchen@gmail.com
+email: sihan.chen at upf.edu
 footer: Sihan Chen · Πανεπιστήμιο Πομπέου Φάβρα
 cv: old_site/static/uploads/CV_Sihan_Chen.pdf
 portrait: old_site/content/en/authors/admin/avatar.jpg
@@ -19,7 +19,7 @@ switch_label: EN
 
 ## Links
 
-- [Email](mailto:thesihanchen@gmail.com)
+- [Email](email)
 - [Google Scholar](https://scholar.google.com/citations?user=3qf6YtwAAAAJ&hl=en)
 - [GitHub](https://github.com/cshnican)
 - [LinkedIn](https://www.linkedin.com/in/cshnican/)

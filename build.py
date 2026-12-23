@@ -2,6 +2,7 @@
 """Build the site from the markdown files in content/."""
 
 from html import escape
+import base64
 import hashlib
 import json
 import re
@@ -35,6 +36,10 @@ DEFAULTS = {
     "lang": "en",
     "selected": "Selected papers",
     "publications_title": "Publications",
+    "papers_journal": "Journal papers",
+    "papers_conference": "Conference proceedings",
+    "papers_preprint": "Preprints",
+    "papers_thesis": "Thesis",
     "all": "All",
     "menu": "Menu",
     "dark": "Dark",
@@ -50,6 +55,10 @@ EL_DEFAULTS = {
     "switch_label": "EN",
     "selected": "Επιλεγμένες Δημοσιεύσεις",
     "publications_title": "Δημοσιεύσεις",
+    "papers_journal": "Άρθρα σε περιοδικά",
+    "papers_conference": "Πρακτικά συνεδρίων",
+    "papers_preprint": "Προδημοσιεύσεις",
+    "papers_thesis": "Διατριβή",
     "all": "Όλα",
     "menu": "Μενού",
     "dark": "Σκούρο",
@@ -62,6 +71,9 @@ EL_DEFAULTS = {
     "filter_society": "Κοινωνία",
     "filter_comprehension": "Κατανόηση",
 }
+
+# The groups on the Publications page, in the order they appear.
+PAPER_TYPES = ("journal", "conference", "preprint", "thesis")
 
 BOLD = re.compile(r"\*\*(.+?)\*\*")
 ITALIC = re.compile(r"(?<!\*)\*(.+?)\*(?!\*)")
@@ -178,7 +190,7 @@ def parse_site(text):
 def parse_papers(text):
     papers = []
     for chunk in re.split(r"(?m)^## ", text)[1:]:
-        paper = {"year": "", "title": "", "authors": "", "venue": "", "pdf": "", "selected": None}
+        paper = {"year": "", "title": "", "authors": "", "venue": "", "pdf": "", "type": "", "selected": None}
         lines = [line.strip() for line in chunk.splitlines() if line.strip()]
         if not lines:
             continue
@@ -186,11 +198,18 @@ def parse_papers(text):
         for line in lines[1:]:
             key, sep, value = line.partition(":")
             field = key.strip().lower()
-            if sep and field in {"title", "authors", "venue", "pdf", "selected"}:
+            if sep and field in {"title", "authors", "venue", "pdf", "type", "selected"}:
                 paper[field] = value.strip()
             else:
                 raise SystemExit(f"Unknown line in a paper entry: {line}")
         if paper["title"]:
+            paper["type"] = paper["type"].lower()
+            if paper["type"] not in PAPER_TYPES:
+                problem = f'unknown type "{paper["type"]}"' if paper["type"] else "no type"
+                raise SystemExit(
+                    f'Paper "{paper["title"]}" ({paper["year"]}) has {problem}. '
+                    f"Add a line such as type: journal. Choices: {', '.join(PAPER_TYPES)}."
+                )
             papers.append(paper)
     return papers
 
@@ -273,6 +292,17 @@ def pdf_href(path, depth):
         return escape(path, quote=True)
     encoded = "/".join(quote(part) for part in rooted(path, depth).split("/"))
     return escape(encoded, quote=True)
+
+
+def email_link(site, label):
+    """A link whose address is scrambled, so scrapers reading the page miss it.
+
+    site.js puts the real address in when someone clicks. site.md spells it
+    "name at example.org" because the GitHub repository is public too.
+    """
+    address = re.sub(r"\s+at\s+", "@", site["email"])
+    code = base64.b64encode(address[::-1].encode()).decode()
+    return f'<a class="mail" href="#email" data-mail="{code}">{escape(label)}</a>'
 
 
 def language_menu(site, filename):
@@ -681,7 +711,8 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
         drawer_links.append(f'<a href="{escape(dest, quote=True)}">{escape(label)}</a>')
 
     footer_note = site["footer_note"] if home else ""
-    email = site["email"]
+    spelled_out = re.sub(r"\s+at\s+", "@", site["email"]).replace(".", " dot ").replace("@", " at ")
+    email = email_link(site, "Email") + f"<noscript>: {escape(spelled_out)}</noscript>"
     description = ""
     if home:
         description = (
@@ -691,7 +722,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
     main_id = ' id="top"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
     css = escape(rooted("site.css?v=17", depth), quote=True)
-    script = escape(rooted("site.js?v=14", depth), quote=True)
+    script = escape(rooted("site.js?v=15", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
     return f"""<!DOCTYPE html>
@@ -734,7 +765,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
   <footer>
     <div class="wrap foot">
       <span>{escape(site["footer"])}</span>
-      <span><a href="mailto:{escape(email, quote=True)}">{escape(email)}</a>{escape(footer_note)}</span>
+      <span>{email}{escape(footer_note)}</span>
     </div>
   </footer>
 {extra_scripts}
@@ -812,7 +843,12 @@ def build_home(site, papers):
         if kind == "p":
             bio.append(f"          <p class=\"lede\">{inline(data)}</p>")
     links = "\n".join(
-        f'            <a href="{escape(href, quote=True)}">{escape(label)}</a>'
+        "            "
+        + (
+            email_link(site, label)
+            if href == "email"
+            else f'<a href="{escape(href, quote=True)}">{escape(label)}</a>'
+        )
         for label, href in site["links"]
     )
     portrait = escape(rooted(site["portrait"], depth), quote=True)
@@ -836,6 +872,10 @@ def build_home(site, papers):
     papers_html = selected_section(papers, site)
     placed = False
     card_index = 0
+    # Fellowships, between Education and Work experience, is optional.
+    card_ids = ["education", "experience"]
+    if sum(section_kind(body) == "cards" for _, body in sections) > 2:
+        card_ids.insert(1, "fellowships")
     chunks = [hero]
     for heading, body in sections:
         kind = section_kind(body)
@@ -852,7 +892,7 @@ def build_home(site, papers):
             )
         elif kind == "cards":
             card_index += 1
-            section_id = "education" if card_index == 1 else "experience"
+            section_id = card_ids[min(card_index, len(card_ids)) - 1]
             chunks.append(
                 f'      <section id="{section_id}">\n'
                 '        <div class="section-head">\n'
@@ -861,11 +901,8 @@ def build_home(site, papers):
                 f"        {cards_html(parse_year_groups(body))}\n"
                 "      </section>"
             )
-            if section_id == "education":
+            if section_id == card_ids[-2]:
                 chunks.append(papers_html)
-                placed = True
-            elif not placed:
-                chunks.insert(-1, papers_html)
                 placed = True
         elif kind == "media":
             chunks.append(
@@ -906,17 +943,29 @@ def build_research(site):
 
 def build_publications(site, papers):
     depth = depth_of(site)
-    articles = "\n".join(paper_article(paper, False, depth) for paper in papers)
+    groups = []
+    for kind in PAPER_TYPES:
+        articles = "\n".join(
+            paper_article(paper, False, depth) for paper in papers if paper["type"] == kind
+        )
+        if not articles:
+            continue
+        groups.append(
+            '        <div class="copy">\n'
+            f'          <h2>{escape(site[f"papers_{kind}"])}</h2>\n'
+            "        </div>\n"
+            '        <div class="papers">\n'
+            f"{articles}\n"
+            "        </div>\n"
+        )
     heading = site["publications_title"]
     main = (
         "      <section>\n"
         '        <div class="section-head">\n'
         f'          <h1 class="page-title">{escape(heading)}</h1>\n'
         "        </div>\n"
-        '        <div class="papers">\n'
-        f"{articles}\n"
-        "        </div>\n"
-        "      </section>"
+        + "".join(groups)
+        + "      </section>"
     )
     return page_shell(site, "publications.html", f"{heading} — {site['name']}", main)
 
