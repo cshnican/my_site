@@ -23,6 +23,8 @@ Below are some random pictures I took when hiking.
 album: nature
 alt: Hiking
 
+IMG_0011.jpg: Ancient stadium | Magnesia on the Maeander, Türkiye
+IMG_0144.jpg: View of Milas from Beçin Castle | Milas, Türkiye
 IMG_0656.jpg: | Eibsee, Bavaria, Germany
 IMG_0683.jpg: | Eibsee, Bavaria, Germany
 IMG_1852.jpg: | Monastery of Agios Nektarios, Aigina, Greece 
@@ -39,8 +41,10 @@ IMG_4053.jpg: | Artist's Palette, CA, USA
 IMG_4146.jpg: | Zabriskie Point, CA, USA
 IMG_4559.jpg: | Dyrhóley, Iceland 
 IMG_4725.jpg: | Kötlujökull, Iceland
+IMG_4737.JPG: Katla Ice Cave | Kötlujökull, Iceland
 IMG_4869.jpg: | Dyrhóley, Iceland 
 IMG_4904.jpg: | Dyrhóley, Iceland 
+IMG_5537.jpg: Lake Bled | Bled, Slovenia
 IMG_5538.jpg: | Svínafellsjökull, Iceland
 IMG_5684.jpg: | Jökulsárlón, Iceland
 IMG_5993.jpg: | Indjánahöfði, Iceland
@@ -58,6 +62,7 @@ IMG_7574.jpg: Tholos of Athena Pronaia | Delphi / Δελφοί, Greece
 IMG_7605.jpg: | Delphi / Δελφοί, Greece
 IMG_8117.jpg: Archaeological Site of Mycenae | Mykines / Μυκήνες, Greece 
 IMG_8224.jpg: Akrokorinthos | Archaia Korinthos / Αρχαία Κόρινθος, Greece
+IMG_9998.jpg: Church of the Virgin Mary | Ephesus, Türkiye
 
 ## City
 
@@ -83,14 +88,24 @@ IMG_3166.jpg: | Lugano, Ticino, Switzerland
 IMG_3170.jpg: | Lugano, Ticino, Switzerland
 IMG_3209.jpg: | Lugano, Ticino, Switzerland
 IMG_4801-Edit.png: Sunrise over the Akropoli | Athens, Greece
+IMG_4917.JPG: Chenghuangmiao (City God Temple) | Shanghai, China
+IMG_5264.JPG: Parc de la Ciutadella | Barcelona, Catalunya, Spain
+IMG_5301.JPG: View from Tibidabo | Barcelona, Catalunya, Spain
+IMG_5404.JPG: View of the Akropoli from Thiseio | Athens, Greece
 IMG_5448.jpg: | Salzburg, Austria 
+IMG_5463.JPG: View from Lofos Strefi | Athens, Greece
 IMG_5513.jpg: | Ljubljana, Slovenia
 IMG_5623.jpg: | Venezia, Italy
 IMG_6016.jpg: | Lisbon, Portugal 
 IMG_6201.jpg: | Porto, Portugal
+IMG_6227.JPG: The Oriental Pearl Tower | Shanghai, China
+IMG_6244.jpg: The Bund | Shanghai, China
 IMG_6254.jpg: | Sevilla, Spain
 IMG_6255.jpg: | Sevilla, Spain
 IMG_6279.jpg: | Carmona, Spain
+IMG_6315.jpg: | Sitges, Catalunya, Spain
+IMG_6388.jpg: | Sitges, Catalunya, Spain
+IMG_6438.jpg: Montjuïc | Barcelona, Catalunya, Spain
 IMG_6700.jpg: | Fribourg / Freiburg, Switzerland
 IMG_6747.jpg: | Grindelwald, Switzerland
 IMG_6754.jpg: | Vaduz, Lichtenstein
@@ -101,3 +116,6 @@ IMG_7629.jpg: | Arachova, Greece
 IMG_7682.jpg: | Budapest, Hungary
 IMG_7687.jpg: | Budapest, Hungary
 IMG_8146.jpg: | Nafplio, Greece
+IMG_8527.jpg: Bjørvika | Oslo, Norway
+IMG_8619.jpg: Sunset | Karlskrona, Sweden
+IMG_8652.jpg: Nyhavn | Copenhagen, Denmark
