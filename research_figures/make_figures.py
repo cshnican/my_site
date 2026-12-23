@@ -28,8 +28,8 @@ HERE = Path(__file__).resolve().parent
 
 # The same colours as site.css.
 THEMES = {
-    "light": dict(bg="#e8f4ef", ink="#102922", muted="#3e5c54", line="#a9c4ba", land="#cbe0d7",
-                  land2="#b3d0c4", accent="#0c6b56", cloud="#7d9d92", warm="#b4531a", card="#f6fbf9",
+    "light": dict(bg="#eef0fb", ink="#171c38", muted="#474e72", line="#b1b8dd", land="#d3d9f0",
+                  land2="#bcc5e8", accent="#4350a8", cloud="#85889c", warm="#b4531a", card="#f8f9fe",
                   neutral="#f3efe2"),
     "dark": dict(bg="#070b16", ink="#e8f7f1", muted="#b7cdc6", line="#3a4a52", land="#1a2433",
                  land2="#2b3a49", accent="#7eefc8", cloud="#6f8a92", warm="#ff9d5c", card="#101826",

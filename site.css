@@ -1,18 +1,18 @@
 :root {
-  --bg: #e8f4ef;
-  --bg-2: #c5e4d6;
-  --ink: #102922;
-  --muted: #3e5c54;
-  --faint: #527068;
-  --line: rgba(16, 41, 34, 0.14);
-  --accent: #0c6b56;
-  --accent-soft: #d5f0e6;
-  --chip: #d3ebe3;
+  --bg: #eef0fb;
+  --bg-2: #d3d9f3;
+  --ink: #171c38;
+  --muted: #474e72;
+  --faint: #5c6388;
+  --line: rgba(23, 28, 56, 0.14);
+  --accent: #4350a8;
+  --accent-soft: #dfe3f8;
+  --chip: #dde1f6;
   --surface: rgba(255, 255, 255, 0.62);
-  --shadow: 0 22px 50px rgba(12, 64, 48, 0.1);
-  --nav: rgba(232, 244, 239, 0.88);
-  --glow-a: rgba(52, 168, 128, 0.22);
-  --glow-b: rgba(186, 226, 210, 0.9);
+  --shadow: 0 22px 50px rgba(23, 28, 56, 0.1);
+  --nav: rgba(238, 240, 251, 0.88);
+  --glow-a: rgba(180, 140, 210, 0.24);
+  --glow-b: rgba(188, 200, 240, 0.9);
   --photo-radius: 18px;
   color-scheme: light;
 }
@@ -457,7 +457,7 @@ html[data-theme="ink"] .place-map .leaflet-tile-pane {
 }
 .pin {
   background: #fffdf8;
-  border: 1px solid #102922;
+  border: 1px solid #171c38;
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(255, 253, 248, 0.95);
 }
@@ -482,7 +482,7 @@ html[data-theme="ink"] .pin {
 .leaflet-tooltip-bottom.pin-tip::before { border-bottom-color: var(--bg); }
 .place-map .leaflet-control-attribution {
   background: rgba(255, 255, 255, 0.78);
-  color: #3e5c54;
+  color: #474e72;
   font-size: 11px;
   max-width: 70%;
 }

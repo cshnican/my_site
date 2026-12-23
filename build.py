@@ -721,7 +721,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
         )
     main_id = ' id="top"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=17", depth), quote=True)
+    css = escape(rooted("site.css?v=18", depth), quote=True)
     script = escape(rooted("site.js?v=15", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
