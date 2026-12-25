@@ -29,6 +29,8 @@ The caption under the graphic.
 
 Beside `languages-map.webp`, the builder looks for `languages-map-dark.webp` (dark theme), `languages-map-narrow.webp` (phones), and `languages-map-narrow-dark.webp`, and uses the ones it finds. `research_figures/make_figures.py` draws all of them from the research data.
 
+`languages-map` and `finland-names` also have a `.js` file beside the picture. It holds the data for an interactive version, which the page shows in place of the picture; visitors without JavaScript still see the picture. `make_figures.py` writes these files too, and the code that draws the interactive versions is at the end of `site.js`.
+
 In `site.md`, write the email as `name at example.org`, and link to it with `[Email](email)`. The builder scrambles it, and the real address appears only when a visitor clicks Email. This keeps it away from simple address scrapers, both on the site and in the public GitHub repository, so do not write the full address or a `mailto:` link in `content/`.
 
 Greek paper titles stay shared with `content/en/publications.md` until you add `content/el/publications.md`. Photo, CV, and PDF paths are written from the site root, such as `old_site/content/en/authors/admin/avatar.jpg`. The builder adds the extra `../` for pages in `el/`.

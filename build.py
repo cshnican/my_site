@@ -21,6 +21,8 @@ WEB_MANIFEST = WEB_ALBUMS / "manifest.json"
 THUMB_SHORT_EDGE = 600   # grid tiles: 220px tall, sharp on retina screens
 FULL_LONG_EDGE = 2400    # the full-size preview
 
+LANGUAGE_DATA = "old_site/assets/media/research/languages-map.js"
+
 FONTS = (
     "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500"
     "&family=Fraunces:ital,opsz,wght@0,9..144,460;0,9..144,560;1,9..144,460"
@@ -405,7 +407,28 @@ def figure_html(alt, src, caption, depth):
     else:
         pictures = picture("", "")
     note = f"<figcaption>{inline(caption)}</figcaption>" if caption else ""
+    if base.with_suffix(".js").is_file():
+        # site.js puts the interactive version here and hides the picture.
+        return f'<figure class="{escape(base.stem, quote=True)}"><div class="map-static">{pictures}</div>{note}</figure>'
     return f"<figure>{pictures}{note}</figure>"
+
+
+def data_script(src, depth):
+    """A script tag for a data file, with its digest so browsers notice changes."""
+    href = rooted(quote(src), depth) + "?v=" + file_digest(ROOT / src)
+    return f'  <script src="{escape(href, quote=True)}" defer></script>'
+
+
+def figure_scripts(blocks, depth):
+    """The data for graphics that also have an interactive version."""
+    tags = []
+    for kind, data in blocks:
+        if kind != "figure":
+            continue
+        src = data[1].rsplit(".", 1)[0] + ".js"
+        if (ROOT / src).is_file():
+            tags.append(data_script(src, depth))
+    return "\n".join(tags)
 
 
 def article_html(blocks, depth=0):
@@ -726,9 +749,10 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
             f'content="{escape(site["description"])}">'
         )
     main_id = ' id="top"' if home else ""
+    body_class = ' class="home"' if home else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=19", depth), quote=True)
-    script = escape(rooted("site.js?v=16", depth), quote=True)
+    css = escape(rooted("site.css?v=22", depth), quote=True)
+    script = escape(rooted("site.js?v=19", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
     return f"""<!DOCTYPE html>
@@ -743,7 +767,7 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
 {extra_head}
   <link rel="stylesheet" href="{css}">
 </head>
-<body>
+<body{body_class}>
   <div class="chrome">
     <header class="nav">
       <a class="brand" href="{brand_href}">{escape(site["name"])}</a>
@@ -937,14 +961,23 @@ def build_home(site, papers):
         chunks.append(papers_html)
     main = "\n\n".join(chunks)
     title = site["name"]
-    return page_shell(site, "index.html", title, main, home=True)
+    # site.js draws the language map faintly behind the name and photo.
+    backdrop = data_script(LANGUAGE_DATA, depth)
+    return page_shell(site, "index.html", title, main, home=True, extra_scripts=backdrop)
 
 
 def build_research(site):
     blocks = parse_blocks(read_content(site, "research.md"))
     title = next(data for kind, data in blocks if kind == "h1")
-    main = "      " + article_html(blocks, depth_of(site))
-    return page_shell(site, "research.html", f"{title} — {site['name']}", main)
+    depth = depth_of(site)
+    main = "      " + article_html(blocks, depth)
+    return page_shell(
+        site,
+        "research.html",
+        f"{title} — {site['name']}",
+        main,
+        extra_scripts=figure_scripts(blocks, depth),
+    )
 
 
 def build_publications(site, papers):

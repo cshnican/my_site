@@ -2,7 +2,8 @@
 """Draw the four graphics on the Research page.
 
 Each one is saved four times in old_site/assets/media/research/: for the light
-and the dark theme, and in a wide and a narrow (phone) layout.
+and the dark theme, and in a wide and a narrow (phone) layout. The two maps
+also get a .js file each, the data behind the interactive versions on the page.
 
     pip3 install matplotlib pandas numpy pillow shapely pyproj
     python3 research_figures/make_figures.py --help
@@ -11,6 +12,7 @@ The research data stay where they are, outside this repository.
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -20,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import font_manager
-from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm, to_hex
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, PathPatch
 from matplotlib.path import Path as MplPath
 
@@ -152,13 +154,15 @@ def polygon_path(geometry):
     return MplPath(np.concatenate(verts), codes)
 
 
-def finland(table, countries, theme, narrow):
-    import json
+WINDOW = 50e3, 6.60e6, 770e3, 7.80e6  # the part of the Finnish national grid that is drawn
+
+
+def finland_land(countries):
+    """Finland, its neighbours, and a function from degrees to the national grid."""
     from pyproj import Transformer
     from shapely import transform
     from shapely.geometry import box, shape
 
-    c = start(theme)
     to_map = Transformer.from_crs(4326, 3067, always_xy=True).transform  # the Finnish national grid
     window = box(5, 53, 45, 73)
     home, around = [], []
@@ -168,7 +172,12 @@ def finland(table, countries, theme, narrow):
             continue
         g = transform(g.buffer(0).intersection(window), to_map, interleaved=False).simplify(1500)
         (home if f["properties"]["ADMIN"] in ("Finland", "Aland") else around).append(g)
+    return home, around, to_map
 
+
+def finland(table, countries, theme, narrow):
+    c = start(theme)
+    home, around, to_map = finland_land(countries)
     middle = table.entropy.median()
     cmap = LinearSegmentedColormap.from_list("names", [c["warm"], c["neutral"], c["accent"]])
     specs = [("byname", "Hereditary bynames", TwoSlopeNorm(0.5, 0, 1), [0, 0.5, 1], ["0%", "50%", "100%"], "neither"),
@@ -201,7 +210,7 @@ def finland(table, countries, theme, narrow):
             t = t.iloc[np.argsort(np.abs(norm(t[col].to_numpy()) - 0.5))]
             px, py = to_map(t.lon.to_numpy(), t.lat.to_numpy())
             dots = m.scatter(px, py, c=t[col], cmap=cmap, norm=norm, s=7 if narrow else 9, ec=c["bg"], lw=0.25, zorder=3)
-            m.set(xlim=(50e3, 770e3), ylim=(6.60e6, 7.80e6), aspect="equal")
+            m.set(xlim=WINDOW[::2], ylim=WINDOW[1::2], aspect="equal")
             m.axis("off")
         if narrow:
             label(m, 64 + row * 150 + 53, 12, title, ha="center")
@@ -223,20 +232,73 @@ def finland(table, countries, theme, narrow):
     return fig
 
 
+def trail(ring, x0, y1, scale):
+    """An outline as an SVG path, in relative steps to keep the file small."""
+    points = np.round((np.array(ring.coords[:-1])[:, :2] - (x0, y1)) * (scale, -scale)).astype(int)
+    steps = " ".join(f"{dx} {dy}" for dx, dy in np.diff(points, axis=0))
+    return f"M{points[0][0]} {points[0][1]}l{steps}z".replace(" -", "-")
+
+
+def write_data(out, name, data):
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    out.write_text(f"// Made by research_figures/make_figures.py.\nwindow.{name} = {text};\n", encoding="utf-8")
+
+
+def finland_interactive(table, countries, out):
+    """Write the data that site.js draws the Finland maps from, in kilometres."""
+    from shapely.geometry import box
+
+    home, around, to_map = finland_land(countries)
+    x0, y0, x1, y1 = WINDOW
+
+    def outline(shapes):
+        clipped = [g.buffer(0).intersection(box(*WINDOW)) for g in shapes]
+        return "".join(trail(ring, x0, y1, 1e-3) for g in clipped for part in getattr(g, "geoms", [g])
+                       if part.geom_type == "Polygon" and part.area > 4e6 for ring in (part.exterior, *part.interiors))
+
+    middle = table.entropy.median()
+    parishes = []
+    for _, rows in table.groupby("parish_id"):
+        x, y = to_map(rows.lon.iloc[0], rows.lat.iloc[0])
+        rows = rows.set_index("period").reindex(range(len(PERIODS)))
+
+        def column(values, digits):
+            return [None if pd.isna(v) else round(float(v), digits) if digits else int(round(v)) for v in values]
+
+        parishes.append([round((x - x0) / 1e3, 1), round((y1 - y) / 1e3, 1),
+                         column(rows.byname * 100, 0), column(rows.entropy, 2), column(rows.n, 0)])
+    write_data(out, "FINLAND_NAMES", {
+        "width": (x1 - x0) / 1e3, "height": (y1 - y0) / 1e3, "home": outline(home), "around": outline(around),
+        "themes": {name: {k: c[k] for k in ("bg", "ink", "land", "warm", "neutral", "accent")} for name, c in THEMES.items()},
+        "periods": PERIODS,
+        "entropy": [round(float(middle + k), 3) for k in (-0.8, 0, 0.8)],  # the ends and middle of the colour scale
+        "parishes": parishes,  # x, y, then per period: % with a hereditary byname, entropy in bits, births
+    })
+
+
 # --- 3. Languages (Chen, Gil, et al. 2024, PLoS ONE) -------------------------
 
 def language_table(csv, glottolog):
     """Languages with coordinates and at least one grammatical feature score."""
     d = pd.read_csv(csv, encoding="latin1", low_memory=False)
     first = list(d.columns).index("code_label_B014") + 1
-    scored = d.iloc[:, first:].apply(pd.to_numeric, errors="coerce").notna().any(axis=1)
-    d = d[scored & d.Latitude.notna() & d.Glottocode.notna()]
-    d = d.drop_duplicates("Glottocode")[["Glottocode", "Latitude", "Longitude"]].copy()
+    scores = d.iloc[:, first:].apply(pd.to_numeric, errors="coerce").notna().sum(axis=1)
+    d = d[["Glottocode", "name_WALS", "Latitude", "Longitude"]].assign(scores=scores)
+    d = d[(d.scores > 0) & d.Latitude.notna() & d.Glottocode.notna()]
+    # Some languages have several WALS entries, such as Mandarin and Kunming.
+    # Keep the one with the most data, which also gives the dot its place and name.
+    best = d.sort_values("scores", ascending=False, kind="stable").drop_duplicates("Glottocode")
+    d = d.loc[best.index.sort_values()].copy()
+    # The file is UTF-8 with a few stray bytes, so it is read as Latin-1 and the names repaired.
+    d["name"] = d.name_WALS.map(lambda name: name.encode("latin1").decode("utf8", "replace"))
     # Look the family up by Glottocode: the table's own family column disagrees
     # with Glottolog for some rows (Kati, for example, is listed as Trans New Guinea).
     languoid = pd.read_csv(glottolog, low_memory=False).set_index("id")
     top = d.Glottocode.map(languoid.family_id)
     d["family"] = top.fillna(d.Glottocode).map(languoid.name)
+    # Glottolog retired this entry, so it has no family there. Nuuchahnulth is Wakashan.
+    d.loc[d.Glottocode == "noot1239", "family"] = "Wakashan"
+    d["isolate"] = (top.isna() & (d.Glottocode.map(languoid.level) == "language")).to_numpy()
     return d
 
 
@@ -253,15 +315,14 @@ def lighter(colour):
     return colorsys.hls_to_rgb(hue, 0.70, max(saturation, 0.6))
 
 
-def world(table, land, theme, narrow):
-    import json
+def project(table, land):
+    """The continents and the languages on an Equal Earth map, in metres."""
     from pyproj import Transformer
     from shapely.affinity import translate
     from shapely import transform
     from shapely.geometry import box, shape
     from shapely.ops import unary_union
 
-    c = start(theme)
     centre = 11  # the edge of the map then runs through the Bering Strait
     to_map = Transformer.from_crs("EPSG:4326", f"+proj=eqearth +lon_0={centre} +datum=WGS84", always_xy=True).transform
     inside = box(centre - 179.999, -57, centre + 179.999, 84)
@@ -276,6 +337,36 @@ def world(table, land, theme, narrow):
     x0, y0, x1, y1 = continents.bounds
     x, y = to_map(table.Longitude.to_numpy(), table.Latitude.to_numpy())
     x0, x1 = min(x0, x.min()) - 1e5, max(x1, x.max()) + 1e5
+    return continents, x, y, (x0, y0, x1, y1)
+
+
+def interactive(table, land, out):
+    """Write the data that site.js draws the interactive map from."""
+    continents, x, y, (x0, y0, x1, y1) = project(table, land)
+    width = 1000
+    scale = width / (x1 - x0)
+    height = round((y1 - y0) * scale, 1)
+
+    shapes = continents.simplify(0.2 / scale)
+    path = "".join(trail(ring, x0, y1, 10 * scale) for part in getattr(shapes, "geoms", [shapes]) if part.area * scale**2 > 0.05
+                   for ring in (part.exterior, *part.interiors))
+    sizes = table.family.value_counts()
+    number = {family: i for i, family in enumerate(sizes.index)}
+    write_data(out, "LANGUAGE_MAP", {
+        "width": width, "height": height, "land": path,  # the outline is in tenths of a unit
+        "themes": {name: {k: c[k] for k in ("bg", "land", "cloud", "ink")} for name, c in THEMES.items()},
+        "styles": [{"light": colour, "dark": to_hex(lighter(colour)), "shape": marker} for colour, marker in FAMILY_STYLE],
+        "families": [[family, int(n)] for family, n in sizes.items()],
+        # name, family number, x, y, and 1 for a language isolate
+        "languages": [[row.name, number[row.family], round((px - x0) * scale, 2), round((y1 - py) * scale, 2),
+                       int(row.isolate)]
+                      for row, px, py in zip(table[["name", "family", "isolate"]].itertuples(index=False), x, y)],
+    })
+
+
+def world(table, land, theme, narrow):
+    c = start(theme)
+    continents, x, y, (x0, y0, x1, y1) = project(table, land)
     width, legend = (NARROW, 1.32) if narrow else (WIDE, 0.82)
     tall = width * (y1 - y0) / (x1 - x0)
     fig = plt.figure(figsize=(width, tall + legend))
@@ -454,6 +545,10 @@ def main():
                 suffix = ("-narrow" if narrow else "") + ("-dark" if theme == "dark" else "")
                 fig.savefig(a.out / f"{name}{suffix}.webp", dpi=DPI, pil_kwargs={"lossless": True, "quality": 90})
                 plt.close(fig)
+        if name == "finland-names":
+            finland_interactive(parishes, a.natural_earth / "ne_10m_admin_0_countries.geojson", a.out / "finland-names.js")
+        if name == "languages-map":
+            interactive(languages, a.natural_earth / "ne_50m_land.geojson", a.out / "languages-map.js")
         print("drew", name)
 
 

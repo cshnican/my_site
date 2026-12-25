@@ -261,7 +261,6 @@ section { padding: 72px 0; scroll-margin-top: 120px; }
   gap: 24px;
   margin-bottom: 28px;
 }
-.section-head h2,
 h1.page-title {
   margin: 0;
   font-family: "Fraunces", Georgia, serif;
@@ -269,6 +268,49 @@ h1.page-title {
   font-size: clamp(2.2rem, 4vw, 3.4rem);
   letter-spacing: -0.04em;
   line-height: 0.95;
+}
+.section-head h2 {
+  margin: 0;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 560;
+  font-size: clamp(1.45rem, 2.4vw, 1.7rem);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+/* The homepage is one 50rem column, from the name down to the footer. */
+.home main .wrap,
+.home .foot { max-width: calc(50rem + 56px); }
+.home section:not(.hero) { padding: 30px 0; }
+.home .interests + section { padding-top: 44px; }
+.home section:last-child { padding-bottom: 72px; }
+.home .section-head { margin-bottom: 14px; }
+
+/* The language map behind the name: site.js draws it once, and it drifts from
+   side to side, two minutes each way. */
+.home main,
+.home main .wrap { position: relative; }
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 470px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 92%);
+  mask-image: linear-gradient(#000 40%, transparent 92%);
+}
+.backdrop canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(calc(var(--drift) / 2));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backdrop canvas { animation: drift 120s ease-in-out -60s infinite alternate; }
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--drift)); }
 }
 .section-head p {
   margin: 0;
@@ -639,6 +681,194 @@ html[data-theme="ink"] .place-map .leaflet-control-attribution {
   line-height: 1.5;
   color: var(--muted);
 }
+
+/* The interactive language map: wider than the text, as wide as the page. */
+.copy .languages-map { width: min(1124px, calc(100vw - 72px)); }
+.map-stage { position: relative; aspect-ratio: 1000 / 443.4; }
+.map-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+.map-stage canvas.zoomed { cursor: grab; }
+.map-stage canvas.dragging { cursor: grabbing; }
+.map-tip {
+  position: absolute;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.map-tip strong { display: block; font-weight: 600; }
+.map-tip span { color: var(--muted); }
+.map-zoom {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.map-zoom button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.map-zoom button + button { border-top: 1px solid var(--line); }
+.map-zoom button:hover { background: var(--accent-soft); }
+.map-zoom button:disabled { color: var(--faint); opacity: 0.6; cursor: default; }
+.map-zoom button:focus-visible { outline-offset: -3px; }
+.map-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 1.6rem;
+  margin: 0.9rem 0 0.5rem;
+}
+.copy .map-status {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.map-reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-reset[hidden],
+.map-tip[hidden],
+.map-static[hidden] { display: none; }
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+}
+.map-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+.map-key svg { flex: none; width: 14px; height: 14px; }
+.map-key small { font-size: 0.8rem; color: var(--faint); }
+.map-key button:hover span,
+.map-key button[aria-pressed="true"] span {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.map-key.filtered button[aria-pressed="false"] { opacity: 0.6; }
+.map-key.filtered button[aria-pressed="false"]:hover { opacity: 1; }
+.map-key select {
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+.map-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.languages-map { position: relative; }
+.copy .languages-map figcaption { max-width: 44rem; }
+
+/* The Finland names maps, with a slider for the five periods. */
+.time {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 1.4rem;
+}
+.time-play { min-width: 5rem; }
+.time-track { flex: 1; min-width: 0; padding-top: 7px; }
+/* The thumb stops above the middle of each of the five labels. */
+.time-track input {
+  display: block;
+  width: calc(80% + 20px);
+  height: 20px;
+  margin: 0 calc(10% - 10px);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.time-ticks { display: grid; grid-template-columns: repeat(5, 1fr); }
+.time-ticks button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.time-ticks .now { color: var(--ink); font-weight: 600; }
+.finland-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+}
+.finland-panels > div { display: flex; flex-direction: column; min-width: 0; }
+.copy .panel-title {
+  margin: 0 0 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.panel-title strong { display: block; font-weight: 600; }
+.panel-title span { font-size: 0.86rem; color: var(--muted); }
+.scale { max-width: 190px; margin: auto 0 12px; }
+.scale-bar { height: 8px; border-radius: 4px; }
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.finland-stage { position: relative; aspect-ratio: 720 / 1200; }
+.finland-stage canvas { display: block; width: 100%; height: 100%; border-radius: 12px; }
+
 .on-dark,
 html[data-theme="ink"] .on-light { display: none; }
 html[data-theme="ink"] .on-dark { display: block; }
@@ -699,11 +929,22 @@ footer {
   .paper { gap: 6px; }
   .paper-title, .meta, .lede, .copy p, .copy li { overflow-wrap: break-word; }
   section { padding: 48px 0; }
+  .home section:not(.hero) { padding: 24px 0; }
+  .backdrop { height: 250px; opacity: 0.55; }
+  .copy .languages-map { width: 100%; }
 }
 
 @media (max-width: 560px) {
   .album { grid-template-columns: 1fr; }
   .place-map { height: 300px; }
+  .map-stage { aspect-ratio: 5 / 3; }
+  .time { flex-direction: column; align-items: stretch; gap: 4px; }
+  .time-play { align-self: flex-start; }
+  .time-track { flex: none; }
+  .time-ticks button { padding: 8px 2px; font-size: 0.76rem; line-height: 1.25; }
+  .finland-panels { gap: 14px; }
+  .map-key button { padding: 7px 0; }
+  .map-key select { min-height: 40px; font-size: 16px; }
   .album img { height: 210px; }
   h1 { font-size: 2.15rem; }
   .brand { font-size: 1rem; }
