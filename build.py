@@ -721,7 +721,7 @@ def map_html(places, lang):
     )
 
 
-def page_shell(site, filename, title, main, home=False, extra_head="", extra_scripts=""):
+def page_shell(site, filename, title, main, home=False, body="", extra_head="", extra_scripts=""):
     depth = depth_of(site)
     brand_href = "#top" if home else "index.html"
     nav_label = "Κύρια" if site["lang"] == "el" else "Primary"
@@ -749,9 +749,10 @@ def page_shell(site, filename, title, main, home=False, extra_head="", extra_scr
             f'content="{escape(site["description"])}">'
         )
     main_id = ' id="top"' if home else ""
-    body_class = ' class="home"' if home else ""
+    body = "home" if home else body
+    body_class = f' class="{body}"' if body else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=22", depth), quote=True)
+    css = escape(rooted("site.css?v=23", depth), quote=True)
     script = escape(rooted("site.js?v=19", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
@@ -976,6 +977,7 @@ def build_research(site):
         "research.html",
         f"{title} — {site['name']}",
         main,
+        body="research",
         extra_scripts=figure_scripts(blocks, depth),
     )
 

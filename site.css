@@ -278,9 +278,11 @@ h1.page-title {
   line-height: 1.2;
 }
 
-/* The homepage is one 50rem column, from the name down to the footer. */
+/* The homepage and the Research page are one centered 50rem column, down to the footer. */
 .home main .wrap,
-.home .foot { max-width: calc(50rem + 56px); }
+.home .foot,
+.research main .wrap,
+.research .foot { max-width: calc(50rem + 56px); }
 .home section:not(.hero) { padding: 30px 0; }
 .home .interests + section { padding-top: 44px; }
 .home section:last-child { padding-bottom: 72px; }
@@ -682,8 +684,7 @@ html[data-theme="ink"] .place-map .leaflet-control-attribution {
   color: var(--muted);
 }
 
-/* The interactive language map: wider than the text, as wide as the page. */
-.copy .languages-map { width: min(1124px, calc(100vw - 72px)); }
+/* The interactive language map. */
 .map-stage { position: relative; aspect-ratio: 1000 / 443.4; }
 .map-stage canvas {
   display: block;
@@ -803,6 +804,9 @@ html[data-theme="ink"] .place-map .leaflet-control-attribution {
   font: inherit;
   font-size: 0.88rem;
 }
+.research .copy { max-width: none; }
+.map-bar,
+.map-key { justify-content: center; }
 .map-spoken {
   position: absolute;
   width: 1px;
@@ -812,7 +816,6 @@ html[data-theme="ink"] .place-map .leaflet-control-attribution {
   clip-path: inset(50%);
 }
 .languages-map { position: relative; }
-.copy .languages-map figcaption { max-width: 44rem; }
 
 /* The Finland names maps, with a slider for the five periods. */
 .time {
@@ -931,7 +934,6 @@ footer {
   section { padding: 48px 0; }
   .home section:not(.hero) { padding: 24px 0; }
   .backdrop { height: 250px; opacity: 0.55; }
-  .copy .languages-map { width: 100%; }
 }
 
 @media (max-width: 560px) {
@@ -943,6 +945,8 @@ footer {
   .time-track { flex: none; }
   .time-ticks button { padding: 8px 2px; font-size: 0.76rem; line-height: 1.25; }
   .finland-panels { gap: 14px; }
+  .map-bar,
+  .map-key { justify-content: flex-start; }
   .map-key button { padding: 7px 0; }
   .map-key select { min-height: 40px; font-size: 16px; }
   .album img { height: 210px; }
