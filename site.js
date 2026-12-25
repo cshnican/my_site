@@ -159,13 +159,24 @@ if (lightbox) {
 
 const mapEl = document.querySelector(".place-map");
 const mapData = document.getElementById("place-map-data");
-if (mapEl && mapData && window.L) {
+if (mapEl && mapData && window.L && window.WORLD_MAP) {
   const pins = JSON.parse(mapData.textContent);
-  const map = L.map(mapEl, { scrollWheelZoom: false });
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19,
+  const map = L.map(mapEl, {
+    scrollWheelZoom: false,
+    minZoom: 0,
+    maxZoom: 7,
+    zoomSnap: 0.25,
+    maxBounds: [[-75, -200], [86, 200]],
+  });
+  // The map is drawn from our own world-map.js, so no tile server can block it.
+  // site.css colors it, which lets it follow the light and dark themes.
+  const shapes = { interactive: false, renderer: L.svg({ padding: 0.5 }) };
+  L.polygon(window.WORLD_MAP.land, {
+    ...shapes,
+    className: "map-land",
+    attribution: '<a href="https://www.naturalearthdata.com">Natural Earth</a>',
   }).addTo(map);
+  L.polyline(window.WORLD_MAP.borders, { ...shapes, className: "map-border" }).addTo(map);
   const markers = L.featureGroup();
   pins.forEach((pin) => {
     const marker = L.marker([pin.lat, pin.lon], {

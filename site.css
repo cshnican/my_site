@@ -488,9 +488,21 @@ h1.page-title {
   background: var(--bg-2);
   font-family: "Outfit", "Avenir Next", sans-serif;
 }
-html[data-theme="ink"] .place-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.85) saturate(0.55);
+.place-map path.map-land {
+  fill: #f8f8fe;
+  fill-opacity: 1;
+  stroke: #a3acd6;
+  stroke-width: 0.8;
 }
+.place-map path.map-border {
+  stroke: #bcc3e2;
+  stroke-width: 0.8;
+}
+html[data-theme="ink"] .place-map path.map-land {
+  fill: #28324d;
+  stroke: #53608a;
+}
+html[data-theme="ink"] .place-map path.map-border { stroke: #465279; }
 .pin {
   background: #fffdf8;
   border: 1px solid #171c38;

@@ -22,6 +22,7 @@ THUMB_SHORT_EDGE = 600   # grid tiles: 220px tall, sharp on retina screens
 FULL_LONG_EDGE = 2400    # the full-size preview
 
 LANGUAGE_DATA = "old_site/assets/media/research/languages-map.js"
+WORLD_MAP_DATA = "old_site/assets/media/gallery/world-map.js"
 
 FONTS = (
     "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500"
@@ -752,8 +753,8 @@ def page_shell(site, filename, title, main, home=False, body="", extra_head="", 
     body = "home" if home else body
     body_class = f' class="{body}"' if body else ""
     fonts = FONTS_EL if site["lang"] == "el" else FONTS
-    css = escape(rooted("site.css?v=23", depth), quote=True)
-    script = escape(rooted("site.js?v=19", depth), quote=True)
+    css = escape(rooted("site.css?v=24", depth), quote=True)
+    script = escape(rooted("site.js?v=20", depth), quote=True)
     cv = escape(rooted(site["cv"], depth), quote=True)
     languages = language_menu(site, filename)
     return f"""<!DOCTYPE html>
@@ -1066,7 +1067,8 @@ def build_gallery(site):
     extra_scripts = ""
     if places:
         extra_head = """  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">"""
-        extra_scripts = """  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>"""
+        extra_scripts = """  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+""" + data_script(WORLD_MAP_DATA, depth)
     return page_shell(
         site,
         "gallery.html",
